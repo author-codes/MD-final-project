@@ -1,10 +1,13 @@
-import React from 'react';
-import { View, StyleSheet, ImageBackground, Platform } from 'react-native';
-import { BlurView } from 'expo-blur';
-import { useTheme } from '../contexts/ThemeContext';
+import React from "react";
+import { View, StyleSheet, ImageBackground, Platform } from "react-native";
+import { BlurView } from "expo-blur";
+import { useTheme } from "../contexts/ThemeContext";
 
-const bgLight = require('../../assets/bg.webp');
-const bgDark = require('../../assets/bg-dark.webp');
+// Asset refs removed for Expo Snack (repo has no assets/). Locally you can require them if present.
+const bgLight = null;
+const bgDark = null;
+const FALLBACK_BG_LIGHT = "#F4EFE7";
+const FALLBACK_BG_DARK = "#1a1a1a";
 
 const BLUR_INTENSITY = 5;
 
@@ -15,23 +18,46 @@ const BLUR_INTENSITY = 5;
  */
 export default function SubtlePatternBackground() {
   const { isDark } = useTheme();
+  const fallbackColor = isDark ? FALLBACK_BG_DARK : FALLBACK_BG_LIGHT;
+
+  if (!bgLight && !bgDark) {
+    return (
+      <View
+        style={[
+          StyleSheet.absoluteFill,
+          styles.container,
+          { backgroundColor: fallbackColor },
+        ]}
+        pointerEvents="none"
+      />
+    );
+  }
+
   return (
     <View style={styles.container} pointerEvents="none">
       <ImageBackground
         source={bgLight}
-        style={[StyleSheet.absoluteFill, styles.bg, { opacity: isDark ? 0 : 1 }]}
+        style={[
+          StyleSheet.absoluteFill,
+          styles.bg,
+          { opacity: isDark ? 0 : 1 },
+        ]}
         resizeMode="cover"
-        {...(Platform.OS === 'android' && { resizeMethod: 'resize' })}
+        {...(Platform.OS === "android" && { resizeMethod: "resize" })}
       />
       <ImageBackground
         source={bgDark}
-        style={[StyleSheet.absoluteFill, styles.bg, { opacity: isDark ? 1 : 0 }]}
+        style={[
+          StyleSheet.absoluteFill,
+          styles.bg,
+          { opacity: isDark ? 1 : 0 },
+        ]}
         resizeMode="cover"
-        {...(Platform.OS === 'android' && { resizeMethod: 'resize' })}
+        {...(Platform.OS === "android" && { resizeMethod: "resize" })}
       />
       <BlurView
         intensity={BLUR_INTENSITY}
-        tint={isDark ? 'dark' : 'light'}
+        tint={isDark ? "dark" : "light"}
         style={StyleSheet.absoluteFill}
       />
     </View>
@@ -41,7 +67,7 @@ export default function SubtlePatternBackground() {
 const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFillObject,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   bg: {
     // both backgrounds stacked; opacity toggles which is visible
